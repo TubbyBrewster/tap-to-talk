@@ -35,10 +35,10 @@ function message(title, text, ...buttons) {
 
 // Opening and closing
 let holdTimer;
-function stopHold() { clearTimeout(holdTimer); $('gear').classList.remove('holding'); }
+function stopHold() { clearTimeout(holdTimer); document.body.classList.remove('holding'); }
 $('gear').addEventListener('pointerdown', () => {
   stopHold();
-  $('gear').classList.add('holding');
+  document.body.classList.add('holding');
   holdTimer = setTimeout(openGrownups, HOLD_GEAR);
 });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(n => $('gear').addEventListener(n, stopHold));

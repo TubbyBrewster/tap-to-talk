@@ -158,10 +158,14 @@ addEventListener('popstate', () => {
 
 
 // Start with the saved buttons, or the starting ones if nothing has been changed yet
+const slowStart = setTimeout(() => { // never leave a blank screen if the tablet is slow to answer
+  problem('Saved buttons', 'Slow to load, so the starting buttons were shown');
+  show('main');
+}, 3000);
 store.getLayout()
   .then(saved => { if (saved) layout = saved; layoutSafe = true; })
   .catch(e => problem('Saved buttons', e))
-  .then(() => show('main'));
+  .then(() => { clearTimeout(slowStart); show('main'); });
 
 // Offline copy. A new version is picked up straight away only if nobody is using the app.
 let offlineReady = false;

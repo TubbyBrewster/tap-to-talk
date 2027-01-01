@@ -12,10 +12,15 @@ header { flex: none; display: flex; align-items: center; justify-content: space-
 h1 { margin: 0; font-size: 24px; }
 #gear {
   width: 48px; height: 40px; padding: 0; border: 0; border-radius: 10px;
-  background: linear-gradient(#1f4e5f, #1f4e5f) left / 0 100% no-repeat;
+  background: none;
   color: #5d6b70; font-size: 24px; line-height: 1; touch-action: none;
 }
-#gear.holding { background-size: 100% 100%; color: #fff; transition: background-size 1.5s linear; }
+/* Blue bar beside the gear, clear of the finger. It fills in the same time as HOLD_GEAR in app.js. */
+#hold { display: none; align-items: center; gap: 12px; margin-left: auto; margin-right: 24px; font-size: 18px; font-weight: 700; }
+.holding #hold { display: flex; }
+#hold div { width: min(260px, 32vw); height: 22px; border: 2px solid #1565c0; border-radius: 11px; background: #fff; overflow: hidden; }
+#hold i { display: block; height: 100%; background: #1976d2; transform-origin: left; animation: fill 1.5s linear both; }
+@keyframes fill { from { transform: scaleX(0); } }
 
 #grid {
   flex: 1; min-height: 0; display: grid; gap: 8px; touch-action: none;

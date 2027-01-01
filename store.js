@@ -4,7 +4,10 @@ const store = (() => {
   const open = () => opening ??= new Promise((resolve, reject) => {
     const r = indexedDB.open('tap-to-talk', 1);
     r.onupgradeneeded = () => { r.result.createObjectStore('data'); r.result.createObjectStore('photos'); };
-    r.onsuccess = () => resolve(r.result);
+    r.onsuccess = () => {
+      r.result.onversionchange = () => { r.result.close(); opening = null; }; // step aside if another copy of the app needs it
+      resolve(r.result);
+    };
     r.onerror = () => { opening = null; reject(r.error); };
   });
   // Runs everything in one go: either all of it is saved or none of it is.
