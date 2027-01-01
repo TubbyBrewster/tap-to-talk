@@ -27,6 +27,21 @@ function chosenVoice() {
   const name = load('voice', '');
   return name ? speechSynthesis.getVoices().find(v => v.voiceURI === name) : null;
 }
+// The tablet takes a few seconds to start its voice, so start it on opening rather than on the first tap.
+// Asking for the voices starts it, and a silent word makes it load the voice itself.
+let firstWordDelay = null; // seconds, shown under Version and problems
+let silent = null;
+function warmVoice() {
+  if (!('speechSynthesis' in window) || speechSynthesis.speaking || speechSynthesis.pending) return;
+  speechSynthesis.getVoices();
+  const voice = chosenVoice();
+  silent = new SpeechSynthesisUtterance('.');
+  silent.volume = 0;
+  silent.lang = voice?.lang || 'en-GB';
+  if (voice) silent.voice = voice;
+  silent.onerror = () => {}; // some tablets refuse to speak before the first tap, which does no harm
+  speechSynthesis.speak(silent);
+}
 let speaking = null; // { word, started, utterance }
 function speak(word) {
   const now = performance.now();
@@ -38,6 +53,7 @@ function speak(word) {
   if (voice) utterance.voice = voice; // otherwise the tablet uses its own chosen voice
   utterance.rate = load('rate', 1);
   speaking = { word, started: now, utterance };
+  utterance.onstart = () => { firstWordDelay ??= (performance.now() - now) / 1000; };
   utterance.onend = () => { if (speaking?.utterance === utterance) speaking.done = true; };
   utterance.onerror = e => {
     if (speaking?.utterance === utterance) speaking.done = true;
@@ -139,7 +155,7 @@ function checkIdle() {
 }
 setInterval(checkIdle, 1000);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if ('speechSynthesis' in window) speechSynthesis.cancel(); } else checkIdle();
+  if (document.hidden) { if ('speechSynthesis' in window) speechSynthesis.cancel(); } else { checkIdle(); warmVoice(); }
 });
 addEventListener('input', () => { lastTouch = performance.now(); }, true);
 addEventListener('pointerdown', () => { lastTouch = performance.now(); }, true);
@@ -156,6 +172,8 @@ addEventListener('popstate', () => {
   if ($('grownups').open) closeGrownups(); else if (current !== 'main') show('main');
 });
 
+
+warmVoice();
 
 // Start with the saved buttons, or the starting ones if nothing has been changed yet
 const slowStart = setTimeout(() => { // never leave a blank screen if the tablet is slow to answer

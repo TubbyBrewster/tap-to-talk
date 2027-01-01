@@ -367,6 +367,7 @@ function about() {
   const problems = load('problems', []);
   mount(page('Version and problems', menu,
     h('dl', {}, h('dt', {}, 'Version'), h('dd', {}, VERSION), h('dt', {}, 'Ready offline'), h('dd', {}, offlineReady ? 'Yes' : 'Not yet'),
-      h('dt', {}, 'Screen'), h('dd', {}, `${innerWidth} by ${innerHeight}`)),
+      h('dt', {}, 'Screen'), h('dd', {}, `${innerWidth} by ${innerHeight}`),
+      h('dt', {}, 'First word took'), h('dd', {}, firstWordDelay === null ? 'Not measured yet' : `${firstWordDelay.toFixed(1)} seconds`)),
     h('p', { className: 'label' }, 'Problems'), h('ul', {}, ...(problems.length ? problems : ['None']).map(t => h('li', {}, t)))));
 }
