@@ -5,7 +5,7 @@ A picture-button app that says a word when a button is tapped. Every change must
 ## Rules that don't change
 
 1. **Buttons never move once placed.** New ones fill blank spaces.
-2. **No scrolling on the user's screens.** Everything fits. The app is locked sideways. If it is ever shown upright, the buttons keep the same arrangement.
+2. **No scrolling on the user's screens.** Everything fits, sideways and upright. Turning the tablet never changes the arrangement: always 5 across, 3 down.
 3. **One tap says one word or phrase, straight away.** Fast repeated taps don't make a stream of noise.
 4. **Big buttons, clear pictures, the word always shown, calm design.**
 5. **The user can't open settings, delete anything or leave the app by accident.**
