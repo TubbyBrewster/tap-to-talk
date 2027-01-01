@@ -93,3 +93,5 @@ dialog dt { font-weight: 700; }
 dialog dd { margin: 0; }
 dialog ul { padding-left: 20px; overflow-wrap: anywhere; }
 @media (max-width: 640px) { .form { grid-template-columns: 1fr; } .form .preview { width: 160px; height: 160px; } .mini button { font-size: 13px; padding: 2px; } }
+.status { margin: 16px 0 0; text-align: center; }
+.label + .stack { margin-top: 12px; }

@@ -58,7 +58,8 @@ function menu() {
     button('Add a button', () => buttonForm({ screen: current === 'main' ? null : current }), 'main-choice'),
     button('Change or move buttons 🔒', () => withPin(changeScreen)),
     button('Voice and settings 🔒', () => withPin(settings)),
-    button('Version and problems', about))));
+    button('Backup and restore 🔒', () => withPin(backupPage)),
+    button('Version and problems', about)), h('p', { className: 'status' }, backupStatus())));
 }
 
 // PIN. This stops accidents and curious fingers. It is not strong security.
@@ -161,6 +162,7 @@ async function commit(change, photo, goTo, place) {
     change(next);
     await store.saveLayout(next, photo);
     layout = next;
+    save('changed', Date.now());
     closeGrownups();
     show(goTo);
     const el = $('grid').children[place]?.firstElementChild;

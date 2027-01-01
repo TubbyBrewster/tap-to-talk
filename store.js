@@ -24,6 +24,15 @@ const store = (() => {
     getLayout: () => run('readonly', d => d.get('layout')),
     getPhoto: id => run('readonly', (d, p) => p.get(id)),
     // photo: { id, blob } to add. Photos no button uses any more are cleared out.
+    getPhotos: async () => {
+      const ids = await run('readonly', (d, p) => p.getAllKeys());
+      return Promise.all(ids.map(async id => ({ id, blob: await run('readonly', (d, p) => p.get(id)) })));
+    },
+    replaceAll: (layout, photos) => run('readwrite', (d, p) => {
+      p.clear();
+      photos.forEach(x => p.put(x.blob, x.id));
+      d.put(layout, 'layout');
+    }),
     saveLayout: (layout, photo) => run('readwrite', (d, p) => {
       d.put(layout, 'layout');
       if (photo) p.put(photo.blob, photo.id);
