@@ -1,0 +1,48 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body {
+  display: flex; flex-direction: column; gap: 6px;
+  height: 100dvh; padding: 6px 8px 8px;
+  background: var(--screen, #f4f1ea); color: #1d2b30;
+  font-family: system-ui, sans-serif;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+header { flex: none; display: flex; align-items: center; justify-content: space-between; height: 40px; padding-left: 8px; }
+h1 { margin: 0; font-size: 24px; }
+#gear {
+  width: 48px; height: 40px; padding: 0; border: 0; border-radius: 10px;
+  background: linear-gradient(#1f4e5f, #1f4e5f) left / 0 100% no-repeat;
+  color: #5d6b70; font-size: 24px; line-height: 1; touch-action: none;
+}
+#gear.holding { background-size: 100% 100%; color: #fff; transition: background-size 1.5s linear; }
+
+#grid {
+  flex: 1; min-height: 0; display: grid; gap: 8px; touch-action: none;
+  grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+.place { min-width: 0; min-height: 0; container-type: size; }
+.place button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqh;
+  width: 100%; height: 100%; padding: 4px; overflow: hidden;
+  border: 3px solid #c9c2b2; border-radius: 16px; background: #fff; color: inherit;
+  font-family: inherit; touch-action: none;
+}
+.place button.opens { background: var(--colour); border-color: #1f4e5f; }
+.place button.home { background: #1f4e5f; border-color: #1f4e5f; color: #fff; }
+.place button.tapped { border-color: #e08a00; box-shadow: inset 0 0 0 4px #e08a00; }
+.place button:focus-visible { outline: 4px solid #e08a00; outline-offset: 1px; }
+.picture { font-size: min(62cqw, 46cqh); line-height: 1.1; }
+.word { font-size: min(16cqw, 14.5cqh); font-weight: 700; line-height: 1.1; text-align: center; max-width: 100%; }
+
+dialog { width: min(560px, 92vw); max-height: 92dvh; overflow: auto; padding: 20px; border: 0; border-radius: 16px; color: inherit; font-size: 18px; line-height: 1.4; }
+dialog::backdrop { background: rgb(0 0 0 / .5); }
+dialog h2 { margin: 0 0 8px; font-size: 24px; }
+dialog h3 { margin: 12px 0 4px; font-size: 18px; }
+dialog label { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+dialog input { flex: none; width: 28px; height: 28px; }
+dialog dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 8px 0; }
+dialog dt { font-weight: 700; }
+dialog dd { margin: 0; }
+dialog ul { margin: 0 0 16px; padding-left: 20px; overflow-wrap: anywhere; }
+#g-close { min-height: 52px; padding: 0 28px; border: 0; border-radius: 12px; background: #1f4e5f; color: #fff; font: inherit; font-weight: 700; }

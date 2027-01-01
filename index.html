@@ -2,193 +2,37 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#1f4e5f">
 <meta name="robots" content="noindex">
-<title>Tablet check</title>
+<title>Tap to talk</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<style>
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 16px; background: #f4f1ea; color: #1d2b30; font: 18px/1.4 system-ui, sans-serif; }
-  h1 { font-size: 24px; margin: 0 0 4px; }
-  h2 { font-size: 20px; margin: 0 0 8px; }
-  p { margin: 0 0 10px; }
-  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 14px; margin-top: 14px; }
-  section { background: #fff; border: 1px solid #d5cfc2; border-radius: 14px; padding: 14px; min-width: 0; }
-  button { font: inherit; font-weight: 600; min-height: 56px; padding: 8px 16px; margin: 0 6px 8px 0; border: 0; border-radius: 12px; background: #1f4e5f; color: #fff; text-align: left; overflow-wrap: anywhere; }
-  button:active { background: #12323e; }
-  button:focus-visible { outline: 4px solid #e0a030; outline-offset: 2px; }
-  dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
-  dt { font-weight: 600; }
-  dd { margin: 0; overflow-wrap: anywhere; }
-  video, #photo { display: block; width: 100%; max-height: 240px; object-fit: contain; background: #e5e0d5; border-radius: 10px; margin-bottom: 8px; }
-  [hidden] { display: none !important; }
-  #errors { margin: 0; padding-left: 20px; overflow-wrap: anywhere; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<h1>Tablet check</h1>
-<p>Version <span id="version"></span>. Nothing on this page is saved or sent anywhere.</p>
-<main>
-  <section>
-    <h2>1. Status</h2>
-    <dl>
-      <dt>Opened as</dt><dd id="s-mode"></dd>
-      <dt>Way round</dt><dd id="s-way"></dd>
-      <dt>Screen</dt><dd id="s-size"></dd>
-      <dt>Internet</dt><dd id="s-net"></dd>
-      <dt>Ready offline</dt><dd id="s-sw">Checking</dd>
-      <dt>Safe storage</dt><dd id="s-store">Checking</dd>
-    </dl>
-  </section>
-  <section>
-    <h2>2. Voice</h2>
-    <p>Tap each one. Which sounds like the voice you chose?</p>
-    <div id="voices"></div>
-    <p id="voice-result" role="status">Nothing spoken yet.</p>
-  </section>
-  <section>
-    <h2>3. Camera inside the app</h2>
-    <button id="cam-start">Start camera</button>
-    <button id="cam-take" hidden>Take photo</button>
-    <video id="video" playsinline muted hidden></video>
-    <p id="cam-result" role="status">Not tried yet.</p>
-  </section>
-  <section>
-    <h2>4. Tablet's own camera or photos</h2>
-    <button id="file-cam">Open the camera</button>
-    <button id="file-pick">Choose a photo</button>
-    <input id="in-cam" type="file" accept="image/*" capture="environment" hidden>
-    <input id="in-pick" type="file" accept="image/*" hidden>
-    <p id="file-result" role="status">Not tried yet.</p>
-  </section>
-  <section id="photo-box" hidden>
-    <h2>Last photo</h2>
-    <img id="photo" alt="The photo just taken or chosen">
-  </section>
-  <section>
-    <h2>5. Problems</h2>
-    <p id="no-errors">None so far.</p>
-    <ul id="errors"></ul>
-  </section>
-</main>
-<script>
-const VERSION = '0.1.0';
-const $ = id => document.getElementById(id);
-$('version').textContent = VERSION;
+<header>
+  <h1 id="title"></h1>
+  <button id="gear" type="button" aria-label="Grown-ups: press and hold">⚙</button>
+</header>
+<main id="grid"></main>
 
-function problem(where, e) {
-  $('no-errors').hidden = true;
-  const li = document.createElement('li');
-  li.textContent = where + ': ' + (e && (e.name || '') + ' ' + (e.message || e.error || e));
-  $('errors').append(li);
-}
-addEventListener('error', e => problem('Page', e));
-addEventListener('unhandledrejection', e => problem('Page', e.reason));
+<dialog id="grownups" aria-labelledby="g-title">
+  <h2 id="g-title">Grown-ups</h2>
+  <p>Adding and changing buttons comes in the next version.</p>
+  <label><input type="checkbox" id="g-return"> Go back to the main page after one minute without a tap</label>
+  <dl>
+    <dt>Version</dt><dd id="g-version"></dd>
+    <dt>Ready offline</dt><dd id="g-offline">Not yet</dd>
+    <dt>Screen</dt><dd id="g-screen"></dd>
+  </dl>
+  <h3>Problems</h3>
+  <ul id="g-problems"></ul>
+  <button id="g-close" type="button">Close</button>
+</dialog>
 
-// Status
-function status() {
-  const app = ['fullscreen', 'standalone'].find(m => matchMedia('(display-mode: ' + m + ')').matches);
-  $('s-mode').textContent = app ? 'Installed app' : 'Chrome page';
-  $('s-way').textContent = innerWidth > innerHeight ? 'Sideways' : 'Upright';
-  $('s-size').textContent = innerWidth + ' by ' + innerHeight;
-  $('s-net').textContent = navigator.onLine ? 'On' : 'Off';
-}
-status();
-['resize', 'online', 'offline'].forEach(n => addEventListener(n, status));
-
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)
-    .then(() => { $('s-sw').textContent = 'Yes'; })
-    .catch(e => { $('s-sw').textContent = 'No'; problem('Offline', e); });
-} else $('s-sw').textContent = 'No';
-
-if (navigator.storage && navigator.storage.persist) {
-  navigator.storage.persist()
-    .then(ok => { $('s-store').textContent = ok ? 'Yes' : 'Not yet'; })
-    .catch(e => { $('s-store').textContent = 'No'; problem('Storage', e); });
-} else $('s-store').textContent = 'No';
-
-// Voice
-let current;
-function speak(voice, label) {
-  speechSynthesis.cancel();
-  const u = current = new SpeechSynthesisUtterance('Hot chocolate. I love you.');
-  u.lang = voice ? voice.lang : 'en-GB';
-  if (voice) u.voice = voice;
-  $('voice-result').textContent = 'Asked for: ' + label;
-  u.onstart = () => { if (u === current) $('voice-result').textContent = 'Speaking: ' + label; };
-  u.onend = () => { if (u === current) $('voice-result').textContent = 'Spoke: ' + label; };
-  u.onerror = e => { if (!['interrupted', 'canceled'].includes(e.error)) problem('Voice', e.error); };
-  speechSynthesis.speak(u);
-}
-function listVoices() {
-  const isGB = v => /^en[-_]GB/i.test(v.lang);
-  const found = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang))
-    .sort((a, b) => isGB(b) - isGB(a) || a.name.localeCompare(b.name));
-  const british = found.filter(isGB);
-  const items = [[null, "Tablet's chosen voice"]].concat((british.length ? british : found)
-    .map((v, i) => [v, (i + 1) + '. ' + v.name + (v.localService ? '' : ' (needs internet)')]));
-  $('voices').replaceChildren(...items.map(([v, label]) => {
-    const b = document.createElement('button');
-    b.textContent = label;
-    b.onclick = () => speak(v, label);
-    return b;
-  }));
-}
-if ('speechSynthesis' in window) {
-  listVoices();
-  speechSynthesis.addEventListener('voiceschanged', listVoices);
-} else $('voice-result').textContent = 'This browser has no voice.';
-
-// Camera and photos: shown on screen only, never stored
-let stream, url;
-function showPhoto(blob) {
-  if (url) URL.revokeObjectURL(url);
-  url = URL.createObjectURL(blob);
-  $('photo').src = url;
-  $('photo-box').hidden = false;
-}
-function stopCamera() {
-  if (stream) stream.getTracks().forEach(t => t.stop());
-  stream = null;
-  $('video').srcObject = null;
-  $('video').hidden = $('cam-take').hidden = true;
-  $('cam-start').hidden = false;
-}
-$('cam-start').onclick = async () => {
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-    $('video').srcObject = stream;
-    $('video').hidden = $('cam-take').hidden = false;
-    $('cam-start').hidden = true;
-    await $('video').play();
-    $('cam-result').textContent = 'Camera is on.';
-  } catch (e) {
-    stopCamera();
-    $('cam-result').textContent = 'Camera did not start.';
-    problem('Camera', e);
-  }
-};
-$('cam-take').onclick = () => {
-  const v = $('video');
-  if (!v.videoWidth) return;
-  const c = document.createElement('canvas');
-  c.width = v.videoWidth; c.height = v.videoHeight;
-  c.getContext('2d').drawImage(v, 0, 0);
-  c.toBlob(b => { showPhoto(b); $('cam-result').textContent = 'Photo taken.'; }, 'image/jpeg', 0.85);
-  stopCamera();
-};
-document.addEventListener('visibilitychange', () => { if (document.hidden && stream) stopCamera(); });
-for (const [btn, input] of [['file-cam', 'in-cam'], ['file-pick', 'in-pick']]) {
-  $(btn).onclick = () => $(input).click();
-  $(input).onchange = e => {
-    const f = e.target.files[0];
-    if (f) { showPhoto(f); $('file-result').textContent = 'Photo received.'; }
-    e.target.value = '';
-  };
-}
-</script>
+<script src="version.js"></script>
+<script src="layout.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

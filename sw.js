@@ -1,8 +1,8 @@
 // Keeps a copy of the app on the tablet so it opens without internet.
-// Change the version here and in index.html together.
+importScripts('version.js');
 const PREFIX = 'tap-to-talk-';
-const CACHE = PREFIX + '0.1.0';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = PREFIX + VERSION;
+const FILES = ['./', 'index.html', 'style.css', 'version.js', 'layout.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)
