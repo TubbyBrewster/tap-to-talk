@@ -17,22 +17,13 @@
 </header>
 <main id="grid"></main>
 
-<dialog id="grownups" aria-labelledby="g-title">
-  <h2 id="g-title">Grown-ups</h2>
-  <p>Adding and changing buttons comes in the next version.</p>
-  <label><input type="checkbox" id="g-return"> Go back to the main page after one minute without a tap</label>
-  <dl>
-    <dt>Version</dt><dd id="g-version"></dd>
-    <dt>Ready offline</dt><dd id="g-offline">Not yet</dd>
-    <dt>Screen</dt><dd id="g-screen"></dd>
-  </dl>
-  <h3>Problems</h3>
-  <ul id="g-problems"></ul>
-  <button id="g-close" type="button">Close</button>
-</dialog>
+<dialog id="grownups" aria-label="Grown-ups"></dialog>
+<input id="file" type="file" accept="image/*" hidden>
 
 <script src="version.js"></script>
 <script src="layout.js"></script>
+<script src="store.js"></script>
 <script src="app.js"></script>
+<script src="grownups.js"></script>
 </body>
 </html>

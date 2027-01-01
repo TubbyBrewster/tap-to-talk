@@ -23,13 +23,20 @@ addEventListener('error', e => problem('App', e.error || e.message));
 addEventListener('unhandledrejection', e => problem('App', e.reason));
 
 // Speaking
+function chosenVoice() {
+  const name = load('voice', '');
+  return name ? speechSynthesis.getVoices().find(v => v.voiceURI === name) : null;
+}
 let speaking = null; // { word, started, utterance }
 function speak(word) {
   const now = performance.now();
   if (!('speechSynthesis' in window)) return problem('Voice', 'This browser has no voice');
   if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(word);
-  utterance.lang = 'en-GB'; // no voice is set, so the tablet's own chosen voice is used
+  const voice = chosenVoice();
+  utterance.lang = voice?.lang || 'en-GB';
+  if (voice) utterance.voice = voice; // otherwise the tablet uses its own chosen voice
+  utterance.rate = load('rate', 1);
   speaking = { word, started: now, utterance };
   utterance.onend = () => { if (speaking?.utterance === utterance) speaking.done = true; };
   utterance.onerror = e => {
@@ -45,21 +52,48 @@ function sameWordTooSoon(word, now) {
 }
 
 // Screens
-let layout = START_LAYOUT;
+let layout = structuredClone(START_LAYOUT);
+let layoutSafe = false; // true once the saved buttons have been read, so they are never written over by mistake
 let current = 'main';
 let ignoreUntil = 0;
 let lastTouch = performance.now();
 
+// Long words are made smaller so they always fit
+function shrink(word) {
+  const longest = Math.max(...word.split(/\s+/).map(w => w.length));
+  return Math.min(1, 9 / longest, word.length > 16 ? 0.8 : 1).toFixed(2);
+}
+const photoUrls = new Map();
+function makePicture(b) {
+  if (!b.photo) {
+    const span = document.createElement('span');
+    span.className = 'picture';
+    span.setAttribute('aria-hidden', 'true');
+    span.textContent = b.picture || '';
+    return span;
+  }
+  const img = document.createElement('img');
+  img.className = 'photo';
+  img.alt = '';
+  img.draggable = false;
+  const url = photoUrls.get(b.photo);
+  if (url) img.src = url;
+  else store.getPhoto(b.photo).then(blob => {
+    if (!blob) throw new Error('A photo is missing');
+    photoUrls.set(b.photo, URL.createObjectURL(blob));
+    img.src = photoUrls.get(b.photo);
+  }).catch(e => problem('Photo', e));
+  return img;
+}
+
 function makeButton(b, kind) {
   const el = document.createElement('button');
   el.type = 'button';
-  const picture = document.createElement('span');
-  picture.className = 'picture';
-  picture.setAttribute('aria-hidden', 'true');
-  picture.textContent = b.picture;
+  const picture = makePicture(b);
   const word = document.createElement('span');
   word.className = 'word';
   word.textContent = b.word;
+  word.style.setProperty('--shrink', shrink(b.word));
   el.append(picture, word);
   if (kind) el.classList.add(kind);
   if (kind === 'opens') el.style.setProperty('--colour', layout[b.opens].colour);
@@ -100,13 +134,14 @@ function tap(b, el) {
 // Return to the main page when nobody is using it
 function checkIdle() {
   const idle = performance.now() - lastTouch;
-  if ($('grownups').open) { if (idle > 2 * RETURN_AFTER) $('grownups').close(); return; }
+  if ($('grownups').open) { if (idle > 3 * RETURN_AFTER) closeGrownups(); return; }
   if (current !== 'main' && idle >= RETURN_AFTER && load('return', true)) show('main');
 }
 setInterval(checkIdle, 1000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { if ('speechSynthesis' in window) speechSynthesis.cancel(); } else checkIdle();
 });
+addEventListener('input', () => { lastTouch = performance.now(); }, true);
 addEventListener('pointerdown', () => { lastTouch = performance.now(); }, true);
 
 // Stop accidental exits, menus and zooming
@@ -118,37 +153,18 @@ addEventListener('pointerup', () => {
 });
 addEventListener('popstate', () => {
   backGuard = false;
-  if ($('grownups').open) $('grownups').close(); else if (current !== 'main') show('main');
+  if ($('grownups').open) closeGrownups(); else if (current !== 'main') show('main');
 });
 
-// Grown-ups: hold the gear
-let holdTimer;
-function stopHold() { clearTimeout(holdTimer); $('gear').classList.remove('holding'); }
-function openGrownups() {
-  stopHold();
-  $('g-version').textContent = VERSION;
-  $('g-screen').textContent = `${innerWidth} by ${innerHeight}`;
-  $('g-return').checked = load('return', true);
-  const problems = load('problems', []);
-  $('g-problems').replaceChildren(...(problems.length ? problems : ['None']).map(t => {
-    const li = document.createElement('li');
-    li.textContent = t;
-    return li;
-  }));
-  $('grownups').showModal();
-}
-$('gear').addEventListener('pointerdown', () => {
-  stopHold();
-  $('gear').classList.add('holding');
-  holdTimer = setTimeout(openGrownups, HOLD_GEAR);
-});
-['pointerup', 'pointerleave', 'pointercancel'].forEach(n => $('gear').addEventListener(n, stopHold));
-$('g-close').onclick = () => $('grownups').close();
-$('g-return').onchange = e => save('return', e.target.checked);
 
-show('main');
+// Start with the saved buttons, or the starting ones if nothing has been changed yet
+store.getLayout()
+  .then(saved => { if (saved) layout = saved; layoutSafe = true; })
+  .catch(e => problem('Saved buttons', e))
+  .then(() => show('main'));
 
 // Offline copy. A new version is picked up straight away only if nobody is using the app.
+let offlineReady = false;
 if ('serviceWorker' in navigator) {
   const hadOld = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -156,7 +172,14 @@ if ('serviceWorker' in navigator) {
   });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
     .then(() => navigator.serviceWorker.ready)
-    .then(() => { $('g-offline').textContent = 'Yes'; })
+    .then(async () => {
+      // Check every file really is stored, and fetch any that have gone missing
+      const cache = await caches.open(CACHE);
+      const found = await Promise.all(FILES.map(f => cache.match(f)));
+      const missing = FILES.filter((f, i) => !found[i]);
+      if (missing.length) await cache.addAll(missing);
+      offlineReady = true;
+    })
     .catch(e => { if (navigator.onLine) problem('Offline copy', e); });
 }
 navigator.storage?.persist?.().catch(() => {});

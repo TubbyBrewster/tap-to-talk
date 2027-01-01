@@ -33,16 +33,58 @@ h1 { margin: 0; font-size: 24px; }
 .place button.tapped { border-color: #e08a00; box-shadow: inset 0 0 0 4px #e08a00; }
 .place button:focus-visible { outline: 4px solid #e08a00; outline-offset: 1px; }
 .picture { font-size: min(62cqw, 46cqh); line-height: 1.1; }
-.word { font-size: min(16cqw, 14.5cqh); font-weight: 700; line-height: 1.1; text-align: center; max-width: 100%; }
+.word { font-size: calc(min(16cqw, 14.5cqh) * var(--shrink, 1)); font-weight: 700; line-height: 1.1; text-align: center; max-width: 100%; }
 
-dialog { width: min(560px, 92vw); max-height: 92dvh; overflow: auto; padding: 20px; border: 0; border-radius: 16px; color: inherit; font-size: 18px; line-height: 1.4; }
-dialog::backdrop { background: rgb(0 0 0 / .5); }
-dialog h2 { margin: 0 0 8px; font-size: 24px; }
-dialog h3 { margin: 12px 0 4px; font-size: 18px; }
-dialog label { display: flex; align-items: center; gap: 12px; min-height: 48px; }
-dialog input { flex: none; width: 28px; height: 28px; }
-dialog dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 8px 0; }
+.photo { display: block; object-fit: cover; aspect-ratio: 1; border-radius: 12px; }
+.place .photo { width: min(88cqw, 56cqh); }
+
+/* Grown-up area */
+dialog {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 12px 20px 24px;
+  border: 0; background: #f4f1ea; color: inherit; overflow: auto; font-size: 18px; line-height: 1.4;
+}
+.page { max-width: 920px; margin: 0 auto; }
+.bar { display: grid; grid-template-columns: 110px 1fr 110px; align-items: center; margin-bottom: 12px; }
+.bar h2 { margin: 0; font-size: 24px; text-align: center; overflow-wrap: anywhere; }
+.bar button:last-child { justify-self: end; }
+.bar button:first-child { justify-self: start; }
+dialog p { margin: 0 0 12px; }
+dialog button, dialog select, dialog input[type=text] {
+  min-height: 52px; padding: 8px 18px; border: 2px solid #1f4e5f; border-radius: 12px;
+  background: #fff; color: #1d2b30; font: inherit; font-weight: 600;
+}
+dialog input[type=text] { width: 100%; font-size: 22px; user-select: text; -webkit-user-select: text; }
+dialog button:focus-visible, dialog input:focus-visible, dialog select:focus-visible { outline: 4px solid #e08a00; outline-offset: 1px; }
+dialog button.main-choice, dialog button.chosen { background: #1f4e5f; color: #fff; }
+dialog button.quiet { border-color: transparent; background: transparent; }
+dialog button.danger { border-color: #a3261b; color: #a3261b; }
+dialog button:disabled { opacity: .45; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 10px; }
+.label, dialog label { margin: 0; font-weight: 700; }
+.tick { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+.tick input { flex: none; width: 28px; height: 28px; }
+.note { min-height: 1.4em; margin: 0; color: #a3261b; font-weight: 700; }
+.form { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 24px; }
+.preview { display: grid; place-items: center; align-self: center; width: 190px; height: 190px; border: 2px dashed #8b9599; border-radius: 16px; background: #fff; overflow: hidden; }
+.preview .photo { width: 100%; }
+.preview .picture { font-size: 110px; }
+.hint { color: #5d6b70; }
+.camera { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px; }
+.camera video { width: min(100%, calc(100dvh - 110px)); max-width: 560px; aspect-ratio: 1; object-fit: cover; border-radius: 16px; background: #1d2b30; }
+.camera button { min-width: 180px; min-height: 80px; }
+.pictures { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+.pictures button { min-height: 72px; padding: 0; font-size: 40px; line-height: 1; }
+.mini { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.mini button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 128px; padding: 4px; font-size: 15px; line-height: 1.15; overflow: hidden; overflow-wrap: anywhere; }
+.mini .picture { font-size: 44px; }
+.mini .photo { width: 66px; }
+.keypad { display: grid; grid-template-columns: repeat(3, 84px); justify-content: center; gap: 10px; }
+.keypad button { min-height: 64px; font-size: 26px; }
+.dots, .dots + .note { text-align: center; }
+.dots { font-size: 32px; letter-spacing: 10px; }
+dialog dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0 0 16px; }
 dialog dt { font-weight: 700; }
 dialog dd { margin: 0; }
-dialog ul { margin: 0 0 16px; padding-left: 20px; overflow-wrap: anywhere; }
-#g-close { min-height: 52px; padding: 0 28px; border: 0; border-radius: 12px; background: #1f4e5f; color: #fff; font: inherit; font-weight: 700; }
+dialog ul { padding-left: 20px; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .form { grid-template-columns: 1fr; } .form .preview { width: 160px; height: 160px; } .mini button { font-size: 13px; padding: 2px; } }

@@ -1,2 +1,4 @@
-// The only place the version is set. Used by the app and by sw.js.
-self.VERSION = '0.2.1';
+// The version and the list of app files. Used by the app and by sw.js.
+self.VERSION = '0.3.0';
+self.CACHE = 'tap-to-talk-' + VERSION;
+self.FILES = ['./', 'index.html', 'style.css', 'version.js', 'layout.js', 'store.js', 'app.js', 'grownups.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
