@@ -51,7 +51,7 @@ const START_LAYOUT = {
     name: 'Family', colour: '#f7d6da',
     buttons: {
       0: { word: 'Grandma', picture: '👵' },
-      1: { word: 'Granddad', picture: '👴' }
+      1: { word: 'Grandad', picture: '👴' }
     }
   },
   school: { name: 'School', colour: '#d3ebd0', buttons: {} }
